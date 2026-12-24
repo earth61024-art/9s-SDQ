@@ -329,6 +329,40 @@ export async function saveSDQToFirestore(
 }
 
 /**
+ * Delete 9S Assessment from Firestore
+ */
+export async function delete9SFromFirestore(
+  studentId: string,
+  year: string,
+  semester: AcademicSemester
+) {
+  const periodKey = getPeriodKey(year, semester);
+  const path = `periods/${periodKey}/screenings_9s/${studentId}`;
+  try {
+    await deleteDoc(doc(db, 'periods', periodKey, 'screenings_9s', studentId));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, path);
+  }
+}
+
+/**
+ * Delete SDQ Assessment from Firestore
+ */
+export async function deleteSDQFromFirestore(
+  studentId: string,
+  year: string,
+  semester: AcademicSemester
+) {
+  const periodKey = getPeriodKey(year, semester);
+  const path = `periods/${periodKey}/assessments_sdq/${studentId}`;
+  try {
+    await deleteDoc(doc(db, 'periods', periodKey, 'assessments_sdq', studentId));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, path);
+  }
+}
+
+/**
  * Load all students for a period
  */
 export async function fetchStudentsFromFirestore(

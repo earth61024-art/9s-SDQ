@@ -27,9 +27,12 @@ import {
   batchSaveStudentsToFirestore,
   deleteStudentFromFirestore,
   save9SToFirestore,
+  delete9SFromFirestore,
   saveSDQToFirestore,
+  deleteSDQFromFirestore,
   subscribeToPeriodData,
 } from './services/firestoreService';
+import { formatToThaiDate } from './utils/thaiDate';
 
 export default function App() {
   // Academic Year State (defaults to 2569 as requested)
@@ -278,20 +281,16 @@ export default function App() {
         }
       },
       on9S: (remote9S) => {
-        if (remote9S && Object.keys(remote9S).length > 0) {
-          setScreenings9SByPeriod((prev) => ({
-            ...prev,
-            [currentPeriodKey]: remote9S,
-          }));
-        }
+        setScreenings9SByPeriod((prev) => ({
+          ...prev,
+          [currentPeriodKey]: remote9S || {},
+        }));
       },
       onSDQ: (remoteSDQ) => {
-        if (remoteSDQ && Object.keys(remoteSDQ).length > 0) {
-          setAssessmentsSDQByPeriod((prev) => ({
-            ...prev,
-            [currentPeriodKey]: remoteSDQ,
-          }));
-        }
+        setAssessmentsSDQByPeriod((prev) => ({
+          ...prev,
+          [currentPeriodKey]: remoteSDQ || {},
+        }));
       },
     });
 
@@ -519,6 +518,70 @@ export default function App() {
     }
   };
 
+  const handleDelete9S = (student: Student, assessment: Assessment9S) => {
+    const targetYear = assessment.academicYear || student.academicYear || academicYear;
+    const targetSem = assessment.semester || student.semester || semester;
+    const period = getPeriodKey(targetYear, targetSem);
+    const formattedDate = formatToThaiDate(assessment.assessmentDate, assessment.assessmentTime);
+
+    setConfirmationModal({
+      isOpen: true,
+      title: 'ยืนยันการลบผลการคัดกรอง 9S?',
+      message: `คุณต้องการลบผลการคัดกรอง 9S ของ "${student.name}" (${student.classroom})\nวันที่บันทึก: ${formattedDate}\nปีการศึกษา ${targetYear} ภาคเรียนที่ ${targetSem}\n\nหลังลบแล้วสามารถกลับมาบันทึกผลคัดกรองใหม่ได้`,
+      variant: 'danger',
+      onConfirm: () => {
+        setScreenings9SByPeriod((prev) => {
+          const currentMap = { ...(prev[period] || {}) };
+          delete currentMap[student.id];
+          return { ...prev, [period]: currentMap };
+        });
+
+        if (currentUser) {
+          delete9SFromFirestore(student.id, targetYear, targetSem).catch(console.error);
+        }
+
+        if (activeStudent9S?.id === student.id) {
+          setIs9SModalOpen(false);
+          setActiveStudent9S(null);
+        }
+
+        setConfirmationModal((prev) => ({ ...prev, isOpen: false }));
+      },
+    });
+  };
+
+  const handleDeleteSDQ = (student: Student, assessment: AssessmentSDQ) => {
+    const targetYear = assessment.academicYear || student.academicYear || academicYear;
+    const targetSem = assessment.semester || student.semester || semester;
+    const period = getPeriodKey(targetYear, targetSem);
+    const formattedDate = formatToThaiDate(assessment.assessmentDate, assessment.assessmentTime);
+
+    setConfirmationModal({
+      isOpen: true,
+      title: 'ยืนยันการลบผลการประเมิน SDQ?',
+      message: `คุณต้องการลบผลการประเมิน SDQ ของ "${student.name}" (${student.classroom})\nวันที่บันทึก: ${formattedDate}\nปีการศึกษา ${targetYear} ภาคเรียนที่ ${targetSem}\n\nหลังลบแล้วสามารถกลับมาบันทึกผลประเมินใหม่ได้`,
+      variant: 'danger',
+      onConfirm: () => {
+        setAssessmentsSDQByPeriod((prev) => {
+          const currentMap = { ...(prev[period] || {}) };
+          delete currentMap[student.id];
+          return { ...prev, [period]: currentMap };
+        });
+
+        if (currentUser) {
+          deleteSDQFromFirestore(student.id, targetYear, targetSem).catch(console.error);
+        }
+
+        if (activeStudentSDQ?.id === student.id) {
+          setIsSDQModalOpen(false);
+          setActiveStudentSDQ(null);
+        }
+
+        setConfirmationModal((prev) => ({ ...prev, isOpen: false }));
+      },
+    });
+  };
+
   // Print Handlers
   const handlePrintIndividual9S = (student: Student, assessment: Assessment9S) => {
     setPrintState({
@@ -638,6 +701,8 @@ export default function App() {
                 setIsStudentModalOpen(true);
               }}
               onDeleteStudent={handleDeleteStudent}
+              onDelete9S={handleDelete9S}
+              onDeleteSDQ={handleDeleteSDQ}
               onPrint9S={handlePrintIndividual9S}
               onPrintSDQ={handlePrintIndividualSDQ}
               onPrintClassroomSummary={handlePrintClassroomSummary}
@@ -723,6 +788,7 @@ export default function App() {
             setActiveStudent9S(null);
           }}
           onSave={handleSave9S}
+          onDelete={handleDelete9S}
           onProceedToSDQ={(student) => {
             setIs9SModalOpen(false);
             setActiveStudent9S(null);
@@ -744,6 +810,7 @@ export default function App() {
             setActiveStudentSDQ(null);
           }}
           onSave={handleSaveSDQ}
+          onDelete={handleDeleteSDQ}
           onPrint={handlePrintIndividualSDQ}
         />
 

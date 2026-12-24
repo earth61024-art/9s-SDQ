@@ -30,6 +30,8 @@ interface ClassroomViewProps {
   onOpenSDQModal: (student: Student) => void;
   onOpenStudentModal: (student?: Student) => void;
   onDeleteStudent: (student: Student) => void;
+  onDelete9S?: (student: Student, assessment: Assessment9S) => void;
+  onDeleteSDQ?: (student: Student, assessment: AssessmentSDQ) => void;
   onPrint9S: (student: Student, assessment: Assessment9S) => void;
   onPrintSDQ: (student: Student, assessment: AssessmentSDQ) => void;
   onPrintClassroomSummary: (classroom: ClassroomGrade) => void;
@@ -49,6 +51,8 @@ export const ClassroomView: React.FC<ClassroomViewProps> = ({
   onOpenSDQModal,
   onOpenStudentModal,
   onDeleteStudent,
+  onDelete9S,
+  onDeleteSDQ,
   onPrint9S,
   onPrintSDQ,
   onPrintClassroomSummary,
@@ -231,7 +235,7 @@ export const ClassroomView: React.FC<ClassroomViewProps> = ({
                   </>
                 )}
 
-                <th className="py-3 px-3 text-center w-36">การกระทำ</th>
+                <th className="py-3 px-3 text-center w-44">การกระทำ</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -401,9 +405,13 @@ export const ClassroomView: React.FC<ClassroomViewProps> = ({
                                 ? 'bg-teal-50 text-teal-700 hover:bg-teal-100'
                                 : 'bg-[#0f2b48] text-white hover:bg-[#163a61]'
                             }`}
-                            title={sc9 ? 'ดู/แก้ไขแบบคัดกรอง 9S' : 'บันทึกแบบคัดกรอง 9S'}
+                            title={sc9 ? 'แก้ไขผลคัดกรอง 9S' : 'บันทึกแบบคัดกรอง 9S'}
                           >
-                            <ClipboardCheck className="w-4 h-4" />
+                            {viewType === '9s' && sc9 ? (
+                              <Edit className="w-4 h-4" />
+                            ) : (
+                              <ClipboardCheck className="w-4 h-4" />
+                            )}
                           </button>
 
                           {/* SDQ Button */}
@@ -415,9 +423,13 @@ export const ClassroomView: React.FC<ClassroomViewProps> = ({
                                 ? 'bg-blue-50 text-blue-700 hover:bg-blue-100'
                                 : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
                             }`}
-                            title={sdq ? 'ดู/แก้ไขแบบประเมิน SDQ' : 'ประเมิน SDQ'}
+                            title={sdq ? 'แก้ไขผลประเมิน SDQ' : 'ประเมิน SDQ'}
                           >
-                            <FileSpreadsheet className="w-4 h-4" />
+                            {viewType === 'sdq' && sdq ? (
+                              <Edit className="w-4 h-4" />
+                            ) : (
+                              <FileSpreadsheet className="w-4 h-4" />
+                            )}
                           </button>
 
                           {/* Print 9S button if available */}
@@ -441,6 +453,30 @@ export const ClassroomView: React.FC<ClassroomViewProps> = ({
                               title="พิมพ์แบบ SDQ"
                             >
                               <Printer className="w-3.5 h-3.5 text-blue-600" />
+                            </button>
+                          )}
+
+                          {/* Delete 9S Assessment Button */}
+                          {viewType === '9s' && sc9 && onDelete9S && (
+                            <button
+                              type="button"
+                              onClick={() => onDelete9S(s, sc9)}
+                              className="p-1.5 text-rose-500 hover:text-rose-700 hover:bg-rose-50 rounded-lg transition cursor-pointer"
+                              title="ลบผลคัดกรอง 9S"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          )}
+
+                          {/* Delete SDQ Assessment Button */}
+                          {viewType === 'sdq' && sdq && onDeleteSDQ && (
+                            <button
+                              type="button"
+                              onClick={() => onDeleteSDQ(s, sdq)}
+                              className="p-1.5 text-rose-500 hover:text-rose-700 hover:bg-rose-50 rounded-lg transition cursor-pointer"
+                              title="ลบผลประเมิน SDQ"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
                             </button>
                           )}
 

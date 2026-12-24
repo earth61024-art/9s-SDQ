@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Student, Assessment9S, Answers9S, AcademicSemester } from '../types';
 import { QUESTIONS_9S, calculate9S } from '../utils/assessmentScoring';
 import { getTodayThaiDate, formatToThaiDate } from '../utils/thaiDate';
-import { X, CheckCircle, AlertTriangle, Printer, ArrowRight, Save, Clock, Calendar } from 'lucide-react';
+import { X, CheckCircle, AlertTriangle, Printer, ArrowRight, Save, Clock, Calendar, Trash2 } from 'lucide-react';
 
 interface Screening9SModalProps {
   isOpen: boolean;
@@ -12,6 +12,7 @@ interface Screening9SModalProps {
   currentSemester: AcademicSemester;
   onClose: () => void;
   onSave: (assessment: Assessment9S) => void;
+  onDelete?: (student: Student, assessment: Assessment9S) => void;
   onProceedToSDQ?: (student: Student) => void;
   onPrint?: (student: Student, assessment: Assessment9S) => void;
 }
@@ -24,6 +25,7 @@ export const Screening9SModal: React.FC<Screening9SModalProps> = ({
   currentSemester,
   onClose,
   onSave,
+  onDelete,
   onProceedToSDQ,
   onPrint,
 }) => {
@@ -127,10 +129,15 @@ export const Screening9SModal: React.FC<Screening9SModalProps> = ({
         {/* Header */}
         <div className="px-6 py-4 bg-[#0f2b48] text-white flex items-center justify-between shrink-0">
           <div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <span className="px-2.5 py-0.5 rounded text-xs font-semibold bg-teal-500/20 text-teal-300 border border-teal-500/30">
                 School Health HERO
               </span>
+              {assessment && (
+                <span className="px-2 py-0.5 rounded text-xs font-semibold bg-amber-400/20 text-amber-200 border border-amber-300/30">
+                  แก้ไขผลที่บันทึกแล้ว
+                </span>
+              )}
               <span className="text-xs text-slate-300">
                 ปีการศึกษา {student.academicYear || currentAcademicYear} (ภาคเรียนที่ {student.semester || currentSemester})
               </span>
@@ -435,11 +442,24 @@ export const Screening9SModal: React.FC<Screening9SModalProps> = ({
         </div>
 
         {/* Footer */}
-        <div className="px-6 py-4 bg-slate-50 border-t border-slate-200 flex items-center justify-between shrink-0">
-          <div className="text-xs text-slate-500">
-            ระบบคัดกรอง 9S โรงเรียนวัดใหม่อมตรส
+        <div className="px-6 py-4 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3 shrink-0">
+          <div>
+            {assessment && onDelete ? (
+              <button
+                type="button"
+                onClick={() => onDelete(student, assessment)}
+                className="px-3.5 py-2 text-xs sm:text-sm font-medium text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-lg flex items-center gap-1.5 transition cursor-pointer"
+              >
+                <Trash2 className="w-4 h-4" />
+                <span>ลบผลประเมิน 9S</span>
+              </button>
+            ) : (
+              <div className="text-xs text-slate-500">
+                ระบบคัดกรอง 9S โรงเรียนวัดใหม่อมตรส
+              </div>
+            )}
           </div>
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2.5 ml-auto">
             <button
               type="button"
               onClick={onClose}
@@ -453,7 +473,7 @@ export const Screening9SModal: React.FC<Screening9SModalProps> = ({
               className="px-5 py-2 text-sm font-medium text-white bg-[#0d9488] hover:bg-[#0f766e] rounded-lg shadow-sm flex items-center gap-2 transition cursor-pointer"
             >
               <Save className="w-4 h-4" />
-              <span>บันทึกผลการคัดกรอง 9S</span>
+              <span>{assessment ? 'บันทึกการแก้ไข 9S' : 'บันทึกผลการคัดกรอง 9S'}</span>
             </button>
           </div>
         </div>
